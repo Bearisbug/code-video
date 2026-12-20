@@ -89,7 +89,7 @@ self_check() {
   # 品牌区块检查夹具（CRAFT-007）：正例零 ❌；反例各自报出对应问题；上级没有品牌目录时不检查
   FX=$(mktemp -d); trap 'rm -rf "$FX"' EXIT
   mkdir -p "$FX/repo/brand" "$FX/repo/promo/x" "$FX/plain"
-  echo '# 品牌' > "$FX/repo/brand/DESIGN.md"
+  echo '# 品牌' > "$FX/repo/brand/BRAND.md"
   echo '{"meta":{"modes":["light","dark"],"defaultMode":"light","roles":{"accent":"semantic.color.action.primary","text.primary":"semantic.color.text.primary"}}}' > "$FX/repo/brand/tokens.json"
   echo '{"semantic":{"color":{"action":{"primary":{"$value":"#1A1D22"}},"text":{"primary":{"$value":"#1A1D22"}}}}}' > "$FX/repo/brand/tokens.resolved.json"
   echo '{"semantic":{"color":{"action":{"primary":{"$value":"#E8EAED"}},"text":{"primary":{"$value":"#F6F7F9"}}}}}' > "$FX/repo/brand/tokens.resolved.dark.json"
@@ -111,7 +111,7 @@ self_check() {
   [ "$fail" = "$before3" ] && ok "品牌区块检查夹具：正例通过，反例全部报出（CRAFT-007）"
 }
 
-# 品牌参数区块（CRAFT-007）：在视频项目目录内调用。上级目录有 brand/DESIGN.md 时，index.html 必须有单独成行的
+# 品牌参数区块（CRAFT-007）：在视频项目目录内调用。上级目录有 brand/BRAND.md（旧交付为 brand/DESIGN.md）时，index.html 必须有单独成行的
 # /* brand:tokens */ … /* /brand:tokens */ 区块，起始标记下一行是命令注释，其余行只放 --brand-* 变量；
 # 品牌目录是 profile-2 tokens 时按「--brand-<角色>[-<模式>]」逐个核对变量值。
 brand_tokens_check() {
@@ -128,7 +128,7 @@ const out = (k, m) => console.log(`${k} ${m}（CRAFT-007）`);
 try {
   let brand = null;
   for (let d = process.cwd(); ; d = p.dirname(d)) {
-    if (fs.existsSync(p.join(d, "brand", "DESIGN.md"))) { brand = p.join(d, "brand"); break; }
+    if (["BRAND.md", "DESIGN.md"].some(f => fs.existsSync(p.join(d, "brand", f)))) { brand = p.join(d, "brand"); break; }
     if (d === p.dirname(d)) break;
   }
   if (!brand) process.exit(0);
@@ -153,7 +153,7 @@ try {
   if (!vars.length) { out("BAD", "brand:tokens 区块里没有 --brand-* 变量"); process.exit(0); }
   const tf = p.join(brand, "tokens.json");
   const t = fs.existsSync(tf) ? JSON.parse(fs.readFileSync(tf, "utf8")) : null;
-  if (!t || !t.meta || !t.meta.roles) { out("WARN", `${rel} 不是 profile-2 tokens，区块值未机械核对，按 DESIGN.md 写明的来源人工核对`); process.exit(0); }
+  if (!t || !t.meta || !t.meta.roles) { out("WARN", `${rel} 不是 profile-2 tokens，区块值未机械核对，按 BRAND.md 写明的来源人工核对`); process.exit(0); }
   const map = {};
   for (const [k, v] of Object.entries(t.meta.roles)) {
     if (typeof v !== "string") continue;
